@@ -125,7 +125,7 @@ function open_ai_poll_run_completion($api_key, $thread_id, $run_id) {
  * Get messages from an OpenAI thread
  */
 function open_ai_get_thread_messages($api_key, $thread_id) {
-    $response = wp_remote_get("https://api.openai.com/v1/threads/{$thread_id}/messages", array(
+    $response = wp_remote_get("https://api.openai.com/v1/threads/{$thread_id}/messages?limit=20", array(
         'headers' => array(
             'OpenAI-Beta' => 'assistants=v2',
             'Authorization' => 'Bearer ' . $api_key
@@ -222,6 +222,12 @@ function open_ai_handle_tool_calls($thread_id, $run_id, $api_key) {
             case 'empty_cart':
                 if (function_exists('ai_empty_cart')) {
                     $tool_output = ai_empty_cart();
+                }
+                break;
+            // Add product info tool call
+            case 'get_product_info_by_name':
+                if (function_exists('ai_get_product_info_by_name')) {
+                    $tool_output = ai_get_product_info_by_name($args['product_name']);
                 }
                 break;
         }
@@ -362,6 +368,22 @@ function create_openai_assistant($api_key) {
             "required" => []
         ]
     ];
+    $get_product_info_by_name = [
+        "name" => "get_product_info_by_name",
+        "description" => "Get detailed WooCommerce product info by product name (returns name, price, rating, description, stock, url).",
+        "strict" => false,
+        "parameters" => (object)[
+            "type" => "object",
+            "properties" => (object)[
+                "product_name" => (object)[
+                    "type" => "string"
+                ]
+            ],
+            "required" => [
+                "product_name"
+            ]
+        ]
+    ];
     $get_bestselling_products = [
         "name" => "get_bestselling_products",
         "description" => "Get a list of bestselling WooCommerce products.",
@@ -460,6 +482,7 @@ function create_openai_assistant($api_key) {
             ['type' => 'function', 'function' => $get_customer_orders],
             ['type' => 'function', 'function' => $get_customer_address],
             ['type' => 'function', 'function' => $get_customer_details],
+            ['type' => 'function', 'function' => $get_product_info_by_name],
             ['type' => 'function', 'function' => $get_bestselling_products],
             ['type' => 'function', 'function' => $get_featured_products],
             ['type' => 'function', 'function' => $add_to_cart],

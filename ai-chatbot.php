@@ -26,7 +26,7 @@ require_once AI_CHATBOT_PLUGIN_DIR . 'includes/ai-chat-ajax.php';
 
 // Enqueue scripts and styles
 function open_ai_chatbot_enqueue_scripts() {
-    wp_enqueue_style('ai-chat-font-awesome', plugin_dir_url(__FILE__) . 'assets/css/font-awesome-6.2.1.min.css');
+    wp_enqueue_style('ai-font-awesome', 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css', array(), '6.4.0');
     wp_enqueue_style('ai-chat-style', plugin_dir_url(__FILE__) . 'assets/css/chat.css', array(), AI_CHATBOT_VERSION);
     wp_enqueue_script('ai-chat-script', plugin_dir_url(__FILE__) . 'assets/js/chat.js', array('jquery'), AI_CHATBOT_VERSION, true);
 
@@ -35,7 +35,7 @@ function open_ai_chatbot_enqueue_scripts() {
         'nonce' => wp_create_nonce('open_ai_chat_nonce'),
     ));
 }
-add_action('wp_enqueue_scripts', 'open_ai_chatbot_enqueue_scripts');
+add_action('wp_enqueue_scripts', 'open_ai_chatbot_enqueue_scripts', 50);
 
 // Add chatbox button to footer
 function open_ai_chatbox_button() {

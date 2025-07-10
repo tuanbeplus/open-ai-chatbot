@@ -1,5 +1,6 @@
 body {
     --ai-color-primary: linear-gradient(135deg, #6366f1, #8b5cf6);
+    --ai-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 #ai-chat-container {
     display: none;
@@ -18,9 +19,16 @@ body {
     border: 1px solid #333;
     transform-origin: bottom right;
     animation: zoomIn 0.2s ease-in-out;
+    font-family: var(--ai-font-family);
+    box-sizing: border-box;
 }
 #ai-chat-container.active {
     display: block;
+}
+#ai-chat-container *, 
+#ai-chat-container *::before, 
+#ai-chat-container *::after {
+    box-sizing: inherit;
 }
 #ai-chat-header {
     display: flex;
@@ -46,6 +54,7 @@ body {
     margin: 0;
     text-transform: none;
     color: #fafafa;
+    font-family: var(--ai-font-family);
 }
 .ai-chat-name .ai-status {
     margin-top: 2px;
@@ -313,6 +322,7 @@ textarea#ai-user-message::placeholder {
     box-shadow: 0 4px 16px rgba(0,0,0,0.15);
     cursor: pointer;
     animation: animatePulse 3s linear infinite;
+    font-family: var(--ai-font-family);
 }
 .ai-chatbox-button.active {
     animation: none;

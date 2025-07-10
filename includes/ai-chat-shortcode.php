@@ -22,10 +22,10 @@ function firstshot_ai_chatbot_shortcode() {
     <div id="ai-chat-container" data-thread-id="<?php echo esc_attr($thread_id); ?>" data-nonce="<?php echo esc_attr($ajax_nonce); ?>">
         <div id="ai-chat-header">
             <img src="<?php echo AI_CHATBOT_PLUGIN_URL.'assets/imgs/chatbot-avatar.webp' ?>" alt="AI Chatbot Avatar">
-            <h1 class="ai-chat-name">
+            <h3 class="ai-chat-name">
                 <span><?php echo esc_html(get_option('open_ai_name', 'AI Assistant')) ?></span>
                 <span class="ai-status">Active</span>
-            </h1>
+            </h3>
         </div>
         <div id="ai-chat-messages"></div>
         <div id="ai-chat-input">

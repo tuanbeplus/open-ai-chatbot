@@ -186,3 +186,49 @@ function ai_empty_cart() {
     WC()->cart->empty_cart();
     return ['message' => 'Your cart has been emptied.'];
 }
+
+/**
+ * Get WooCommerce product info by name (returns first match, or error if not found).
+ * Returns: name, price, description, image, stock, url, rating
+ */
+function ai_get_product_info_by_name($product_name) {
+    $product_id = ai_find_product_id_by_name($product_name);
+    if (!$product_id) {
+        return ['error' => "Product '{$product_name}' not found."];
+    }
+    $product = wc_get_product($product_id);
+    if (!$product) {
+        return ['error' => "Product '{$product_name}' not found."];
+    }
+    $image_id = $product->get_image_id();
+    $image_url = $image_id ? wp_get_attachment_url($image_id) : '';
+
+    // Get average rating and rating count
+    $average_rating = $product->get_average_rating();
+    $rating_count = $product->get_rating_count();
+
+    // Get description: prefer short, fallback to full, trim to ~20 words
+    $desc = trim(strip_tags($product->get_short_description()));
+    if (empty($desc)) {
+        $desc = trim(strip_tags($product->get_description()));
+    }
+    if (!empty($desc)) {
+        $words = preg_split('/\s+/', $desc);
+        if (count($words) > 20) {
+            $desc = implode(' ', array_slice($words, 0, 20)) . '...';
+        }
+    }
+
+    return [
+        'name'        => $product->get_name(),
+        'price'       => wc_price($product->get_price()),
+        'description' => $desc,
+        // 'image'       => $image_url,
+        'stock'       => $product->is_in_stock() ? 'In stock' : 'Out of stock',
+        'url'         => get_permalink($product->get_id()),
+        'rating'      => [
+            'average' => $average_rating,
+            'count'   => $rating_count,
+        ],
+    ];
+}
