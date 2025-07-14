@@ -18,8 +18,9 @@ function firstshot_ai_chatbot_shortcode() {
     }
     $suggested_questions = get_option('open_ai_suggested_questions', '');
     $ajax_nonce = wp_create_nonce('open_ai_chatbot_load_messages');
+    $assistant_id = get_option('open_ai_assistant_id');
     ob_start(); ?>
-    <div id="ai-chat-container" data-thread-id="<?php echo esc_attr($thread_id); ?>" data-nonce="<?php echo esc_attr($ajax_nonce); ?>">
+    <div id="ai-chat-container" data-thread-id="<?php echo esc_attr($thread_id); ?>" data-assistant-id="<?php echo esc_attr($assistant_id); ?>" data-nonce="<?php echo esc_attr($ajax_nonce); ?>">
         <div id="ai-chat-header">
             <img src="<?php echo AI_CHATBOT_PLUGIN_URL.'assets/imgs/chatbot-avatar.webp' ?>" alt="AI Chatbot Avatar">
             <h3 class="ai-chat-name">

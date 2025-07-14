@@ -9,17 +9,38 @@ function open_ai_handle_chat() {
     $assistant_id = get_option('open_ai_assistant_id');    
     $user_message = sanitize_text_field($_POST['message']);
     $thread_id = isset($_POST['thread_id']) ? sanitize_text_field($_POST['thread_id']) : null;
-
-    // Create new thread if none exists
+    
+    // --- Assistant/Thread ID tracking logic ---
+    $stored_assistant_id = null;
+    if (is_user_logged_in()) {
+        $user_id = get_current_user_id();
+        $stored_assistant_id = get_user_meta($user_id, 'ai_chatbot_thread_assistant_id', true);
+        $stored_thread_id = get_user_meta($user_id, 'ai_chatbot_thread_id', true);
+        // If thread_id is not provided, try to use stored one
+        if (empty($thread_id) && !empty($stored_thread_id)) {
+            $thread_id = $stored_thread_id;
+        }
+        // If assistant ID changed, create new thread and update both
+        if (!empty($thread_id) && $stored_assistant_id && $stored_assistant_id !== $assistant_id) {
+            $thread_id = open_ai_create_thread($api_key);
+            if (!$thread_id) {
+                return;
+            }
+            update_user_meta($user_id, 'ai_chatbot_thread_id', $thread_id);
+            update_user_meta($user_id, 'ai_chatbot_thread_assistant_id', $assistant_id);
+        }
+    }
+    // If no thread exists, create one and store both IDs for logged-in users
     if (empty($thread_id)) {
         $thread_id = open_ai_create_thread($api_key);
         if (!$thread_id) {
             // open_ai_create_thread already sent error response
             return;
         }
-        // Save thread ID for logged-in users
         if (is_user_logged_in()) {
-            update_user_meta(get_current_user_id(), 'ai_chatbot_thread_id', $thread_id);
+            $user_id = get_current_user_id();
+            update_user_meta($user_id, 'ai_chatbot_thread_id', $thread_id);
+            update_user_meta($user_id, 'ai_chatbot_thread_assistant_id', $assistant_id);
         }
     }
 
@@ -89,10 +110,8 @@ add_action('wp_ajax_nopriv_open_ai_send_message', 'open_ai_handle_chat');
  */
 function open_ai_chatbot_load_messages_ajax() {
     check_ajax_referer('open_ai_chatbot_load_messages', 'nonce');
-    $thread_id = '';
     $thread_messages = [];
     if (is_user_logged_in()) {
-        $thread_id = get_user_meta(get_current_user_id(), 'ai_chatbot_thread_id', true);
         $thread_messages = get_user_meta(get_current_user_id(), 'ai_chatbot_thread_messages', true);
         $thread_messages = !empty($thread_messages) ? array_reverse($thread_messages) : [];
     }

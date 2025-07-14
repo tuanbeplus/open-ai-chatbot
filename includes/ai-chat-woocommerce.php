@@ -14,7 +14,11 @@ function ai_get_cart_items() {
             'price' => wc_price($product->get_price())
         ];
     }
-    return $result;
+    $total = WC()->cart->get_total('edit'); // get total as float
+    return [
+        'items' => $result,
+        'total' => strip_tags($total)
+    ];
 }
 
 // === Get Customer Orders ===

@@ -6,13 +6,31 @@ jQuery(document).ready(function($) {
     const MAX_CHARS = 200;
     let charLimitExceeded = false;
 
-    // Get thread ID from data attribute or localStorage
+    // Get thread ID and assistant ID from data attribute or localStorage
     let threadId = chatContainer.data('thread-id') || localStorage.getItem('ai_chatbot_thread_id');
+    let assistantId = chatContainer.data('assistant-id') || localStorage.getItem('ai_chatbot_thread_assistant_id');
 
-    // Function to save thread ID
-    function saveThreadId(id) {
-        threadId = id;
-        localStorage.setItem('ai_chatbot_thread_id', id);
+    // Function to save thread ID and assistant ID
+    function saveThreadAndAssistantId(thread, assistant) {
+        threadId = thread;
+        assistantId = assistant;
+        localStorage.setItem('ai_chatbot_thread_id', thread);
+        localStorage.setItem('ai_chatbot_thread_assistant_id', assistant);
+    }
+
+    // Before sending a message, check if assistant ID changed for guests
+    function ensureThreadForCurrentAssistant() {
+        const currentAssistantId = chatContainer.data('assistant-id');
+        if (!chatContainer.data('thread-id')) { // Only for guests
+            if (assistantId && currentAssistantId && assistantId !== currentAssistantId) {
+                // Assistant changed, clear thread
+                threadId = null;
+                localStorage.removeItem('ai_chatbot_thread_id');
+            }
+            // Always update stored assistant ID
+            assistantId = currentAssistantId;
+            localStorage.setItem('ai_chatbot_thread_assistant_id', assistantId);
+        }
     }
 
     // Show AI first message after 2s
@@ -101,6 +119,7 @@ jQuery(document).ready(function($) {
 
     // Function to send message
     function sendMessage() {
+        ensureThreadForCurrentAssistant();
         if (!validateCharCount()) return;
         
         const message = userInput.val().trim();
@@ -134,7 +153,7 @@ jQuery(document).ready(function($) {
                 if (response.success) {
                     // Save thread ID if it's new
                     if (!threadId) {
-                        saveThreadId(response.data.thread_id);
+                        saveThreadAndAssistantId(response.data.thread_id, assistantId);
                     }
                     // Add AI response to chat
                     addMessage(response.data.reply);
